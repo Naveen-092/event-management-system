@@ -1,0 +1,3 @@
+package com.eventmanager.servlet;
+import com.eventmanager.dao.RegistrationDao;import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;
+@WebServlet("/admin/registrations") public class AdminRegistrationsServlet extends HttpServlet{protected void doGet(HttpServletRequest r,HttpServletResponse p)throws ServletException,IOException{try{r.setAttribute("registrations",new RegistrationDao().forAdmin());r.setAttribute("csrf",com.eventmanager.util.Csrf.token(r.getSession()));r.getRequestDispatcher("/WEB-INF/views/registrations.jsp").forward(r,p);}catch(Exception e){throw new ServletException("Unable to load registrations",e);}}}

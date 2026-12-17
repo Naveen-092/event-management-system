@@ -1,0 +1,3 @@
+package com.eventmanager.servlet;
+import com.eventmanager.dao.EventDao;import com.eventmanager.util.Csrf;import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;
+@WebServlet("/events") public class EventCatalogServlet extends HttpServlet{protected void doGet(HttpServletRequest r,HttpServletResponse p)throws ServletException,IOException{try{r.setAttribute("events",new EventDao().findAll(r.getParameter("q"),"Upcoming"));r.setAttribute("csrf",Csrf.token(r.getSession()));r.getRequestDispatcher("/WEB-INF/views/catalog.jsp").forward(r,p);}catch(Exception e){throw new ServletException("Unable to load event catalog",e);}}}

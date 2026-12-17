@@ -1,0 +1,7 @@
+package com.eventmanager.servlet;
+import com.eventmanager.dao.AdminDao;import com.eventmanager.util.Csrf;import jakarta.servlet.*;import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import java.io.IOException;
+@WebServlet("/login")
+public class LoginServlet extends HttpServlet {
+ protected void doGet(HttpServletRequest r,HttpServletResponse p)throws ServletException,IOException{if(r.getSession().getAttribute("adminEmail")!=null){p.sendRedirect(r.getContextPath()+"/admin/events");return;}r.setAttribute("csrf",Csrf.token(r.getSession()));r.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(r,p);}
+ protected void doPost(HttpServletRequest r,HttpServletResponse p)throws ServletException,IOException{if(!Csrf.valid(r)){p.sendError(403);return;}String email=r.getParameter("email")==null?"":r.getParameter("email").trim().toLowerCase();String password=r.getParameter("password")==null?"":r.getParameter("password");try{if(new AdminDao().authenticate(email,password)){HttpSession old=r.getSession(false);if(old!=null)old.invalidate();HttpSession s=r.getSession(true);s.setAttribute("adminEmail",email);Csrf.token(s);p.sendRedirect(r.getContextPath()+"/admin/events");}else{r.setAttribute("error","Email or password is incorrect.");r.setAttribute("csrf",Csrf.token(r.getSession()));r.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(r,p);}}catch(Exception e){throw new ServletException("Unable to sign in",e);}}
+}
